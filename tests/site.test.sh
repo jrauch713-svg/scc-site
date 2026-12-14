@@ -32,7 +32,7 @@ chk "every sitemap page has a real last-updated date, not in the future" "[[ \$(
 chk "robots.txt points to the sitemap"   "grep -qx 'Sitemap: https://thespringcleaningcrew.com/sitemap.xml' robots.txt"
 chk "every image a page uses is in the repo" "for s in \$(grep -ho 'src=\"[^\"]*\"' $PAGES | sed 's/src=\"//;s/\"//' | sort -u); do [[ -s \$s ]] || exit 1; done"
 chk "every image has a real description"  "! grep -hoE '<img [^>]*>' $PAGES | grep -vqE 'alt=\"[^\"]{20,}\"'"
-REAL_PHOTOS="images/story-store.webp"   # real photos Josh took, each added by name (Josh 2026-11-15 CT: the store from the About story)
+REAL_PHOTOS="images/story-store.webp images/sign-dec02.webp images/sign-dec10.webp"   # sign photos: Josh 2026-12-13 CT, sign-only crops, no store names; real photos Josh took, each added by name (Josh 2026-11-15 CT: the store from the About story)
 chk "illustrations are labeled as illustrations, not job photos" "! grep -hoE '<img [^>]*images/[^>]*>' $PAGES | grep -vE 'src=\"($(echo $REAL_PHOTOS | tr ' ' '|'))\"' | grep -vq 'alt=\"Illustration: '"
 chk "each real photo is labeled a photo, and nothing else is" "(for p in $REAL_PHOTOS; do grep -hoE \"<img [^>]*src=\\\"\$p\\\"[^>]*>\" $PAGES | grep -q 'alt=\"Photo: ' || exit 1; done) && ! grep -hoE '<img [^>]*alt=\"Photo: [^>]*>' $PAGES | grep -vqE 'src=\"($(echo $REAL_PHOTOS | tr ' ' '|'))\"'"
 chk "each image is under 150 KB"         "for f in badge.webp images/*.webp; do [[ \$(wc -c < \$f) -lt 150000 ]] || exit 1; done"
@@ -66,5 +66,7 @@ chk "each page's canonical URL is its sitemap URL" "for P in $PAGES; do u=https:
 chk "structured data appears only on the home and pricing pages (FAQ, Josh 2026-11-11)" "[[ \$(grep -l 'application/ld+json' $PAGES | tr '\n' ' ') == 'index.html pricing.html ' ]]"
 chk "pricing FAQ: JSON-LD questions and answers match the visible text, no unproven claims" "python3 -I tests/check_faq.py"
 chk "IndexNow: exactly one key file, named for the key it holds" "f=\$(ls | grep -E '^[0-9a-f]{32}\\.txt\$'); [[ \$(echo \"\$f\" | grep -c .) -eq 1 ]] && [[ \"\$(cat \$f)\" == \"\${f%.txt}\" ]]"
+chk "About has the Signs around Houston collage, each sign a real photo with a caption" "grep -q 'id=\"signs\"' about.html && [[ \$(grep -A12 'id=\"signs\"' about.html | grep -c '<figure><img src=\"images/sign-') -ge 2 ]] && [[ \$(grep -A12 'id=\"signs\"' about.html | grep -c '<figcaption') -ge 2 ]]"
+chk "every page carries the local line in the footer" "for P in $PAGES; do grep -q 'class=\"local\">Owner-run, and started right here in Houston.' \$P || exit 1; done"
 echo "passed $pass, failed $fail"
 [[ $fail -eq 0 ]]
