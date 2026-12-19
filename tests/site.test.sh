@@ -78,6 +78,14 @@ chk "no 'Free-item pickup' or 'free pickup' anywhere (a claim Josh doesn't make;
 chk "home says what the business is in one sentence (GEO audit 2026-12-19)" "grep -q '<p>The Spring Cleaning Crew is an owner-operated junk removal and hauling business serving Greater Houston.</p>' index.html"
 chk "sitemap date of each page is not older than the page's last commit" "for P in $PAGES; do d=\$(git log -1 --format=%cs -- \$P); m=\$(grep -o \"/\${P/index.html/}</loc><lastmod>[^<]*\" sitemap.xml | sed 's/.*<lastmod>//'); [[ -n \$d && ! \$m < \$d ]] || { echo \"stale \$P \$m < \$d\"; exit 1; }; done"
 chk "404 page: built, noindex, no canonical, links resolve from any address, not in the sitemap" "[[ -f 404.html ]] && grep -q '<meta name=\"robots\" content=\"noindex\">' 404.html && grep -q '<base href=\"/\">' 404.html && ! grep -qE 'rel=\"canonical\"|og:url' 404.html && grep -q 'href=\"/\"' 404.html && grep -qi 'free estimate' 404.html && ! grep -q 404 sitemap.xml"
+chk "every profile link in the home structured data (sameAs) is a visible link on every page and in llms.txt; Google is one (GEO audit fix 1, 2026-12-19)" "python3 -I -c 'import json,re,sys
+b=re.findall(r\"<script type=\\\"application/ld\\+json\\\">(.*?)</script>\", open(\"index.html\").read(), re.S)
+links=json.loads(b[0])[\"@graph\"][0][\"sameAs\"]
+assert any(u.startswith(\"https://www.google.com/maps?cid=\") for u in links), links
+for f in \"$PAGES 404.html\".split():
+    s=open(f).read()
+    for u in links: assert (\"href=\\\"%s\\\"\" % u.replace(\"&\",\"&amp;\")) in s, (f,u)
+for u in links: assert u in open(\"llms.txt\").read(), u'"
 chk "IndexNow: exactly one key file, named for the key it holds" "f=\$(ls | grep -E '^[0-9a-f]{32}\\.txt\$'); [[ \$(echo \"\$f\" | grep -c .) -eq 1 ]] && [[ \"\$(cat \$f)\" == \"\${f%.txt}\" ]]"
 echo "passed $pass, failed $fail"
 [[ $fail -eq 0 ]]
