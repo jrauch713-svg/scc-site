@@ -5,7 +5,7 @@ set -u
 pass=0; fail=0
 ok()  { echo "PASS $1"; pass=$((pass+1)); }
 bad() { echo "FAIL $1"; fail=$((fail+1)); }
-chk() { if eval "$2"; then ok "$1"; else bad "$1"; fi; }
+chk() { if (eval "$2"); then ok "$1"; else bad "$1"; fi; }   # subshell: a check's 'exit 1' fails that check, not the run
 PAGES="index.html services.html pricing.html about.html contact.html privacy.html"
 for F in $PAGES; do
   chk "$F exists"                        "[[ -f $F ]]"
@@ -60,11 +60,24 @@ chk "llms.txt: every price it states is on the live pages" "for p in \$(grep -oE
 chk "llms.txt: every service link points at a real anchor" "for a in \$(grep -oE 'services.html#[a-z-]+' llms.txt | cut -d# -f2 | sort -u); do grep -q \"id=\\\"\$a\\\"\" services.html || exit 1; done"
 chk "llms.txt: no unproven claims (licensed, insured, years, ratings)" "! grep -iwE 'licensed|insured|bonded|years of experience|rated|stars' llms.txt | grep -viE \"don't state|none are claimed\""
 chk "llms.txt stays invisible: no page links to it" "! grep -q 'llms.txt' $PAGES"
-chk "home structured data parses and matches the site (phone, both areas, no street address)" "python3 -I -c 'import json,re,sys; s=open(\"index.html\").read(); b=re.findall(r\"<script type=\\\"application/ld\\+json\\\">(.*?)</script>\", s, re.S); assert len(b)==1; d=json.loads(b[0]); assert d[\"telephone\"]==\"+1-832-356-7571\" and d[\"email\"]==\"quotes@thespringcleaningcrew.com\"; a=json.dumps(d[\"areaServed\"]); assert \"Houston\" in a and \"The Woodlands\" in a; assert \"streetAddress\" not in b[0] and \"aggregateRating\" not in b[0] and \"review\" not in b[0].lower()'"
+chk "home structured data parses and matches the site (phone, both areas, no street address; GEO audit 2026-12-19: business type, owner, Spring TX, 7 linked services)" "python3 -I tests/check_home_ld.py"
 chk "no page links to index.html (home is /)" "! grep -q 'href=\"index.html' $PAGES"
 chk "each page's canonical URL is its sitemap URL" "for P in $PAGES; do u=https://thespringcleaningcrew.com/\${P/index.html/}; grep -q \"rel=\\\"canonical\\\" href=\\\"\$u\\\"\" \$P && grep -q \"<loc>\$u</loc>\" sitemap.xml || { echo \"canonical mismatch \$P\"; exit 1; }; done"
 chk "structured data appears only on the home and pricing pages (FAQ, Josh 2026-11-11)" "[[ \$(grep -l 'application/ld+json' $PAGES | tr '\n' ' ') == 'index.html pricing.html ' ]]"
 chk "pricing FAQ: JSON-LD questions and answers match the visible text, no unproven claims" "python3 -I tests/check_faq.py"
+chk "every description and og:description is whole: parsed, it ends with a full stop (GEO audit 2026-12-19: a quote mark cut About's off)" "python3 -I -c 'import html.parser,sys
+class P(html.parser.HTMLParser):
+    def __init__(s): super().__init__(); s.d=[]
+    def handle_starttag(s,t,a):
+        a=dict(a)
+        if t==\"meta\" and (a.get(\"name\")==\"description\" or a.get(\"property\")==\"og:description\"): s.d.append(a.get(\"content\") or \"\")
+for f in \"$PAGES 404.html\".split():
+    p=P(); p.feed(open(f).read())
+    if len(p.d)!=2 or p.d[0]!=p.d[1] or not p.d[0].endswith(\".\"): sys.exit(f)'"
+chk "no 'Free-item pickup' or 'free pickup' anywhere (a claim Josh doesn't make; GEO audit 2026-12-19)" "! grep -qiE 'free[- ]item pickup|free pickup' $PAGES 404.html llms.txt"
+chk "home says what the business is in one sentence (GEO audit 2026-12-19)" "grep -q '<p>The Spring Cleaning Crew is an owner-operated junk removal and hauling business serving Greater Houston.</p>' index.html"
+chk "sitemap date of each page is not older than the page's last commit" "for P in $PAGES; do d=\$(git log -1 --format=%cs -- \$P); m=\$(grep -o \"/\${P/index.html/}</loc><lastmod>[^<]*\" sitemap.xml | sed 's/.*<lastmod>//'); [[ -n \$d && ! \$m < \$d ]] || { echo \"stale \$P \$m < \$d\"; exit 1; }; done"
+chk "404 page: built, noindex, no canonical, links resolve from any address, not in the sitemap" "[[ -f 404.html ]] && grep -q '<meta name=\"robots\" content=\"noindex\">' 404.html && grep -q '<base href=\"/\">' 404.html && ! grep -qE 'rel=\"canonical\"|og:url' 404.html && grep -q 'href=\"/\"' 404.html && grep -qi 'free estimate' 404.html && ! grep -q 404 sitemap.xml"
 chk "IndexNow: exactly one key file, named for the key it holds" "f=\$(ls | grep -E '^[0-9a-f]{32}\\.txt\$'); [[ \$(echo \"\$f\" | grep -c .) -eq 1 ]] && [[ \"\$(cat \$f)\" == \"\${f%.txt}\" ]]"
 echo "passed $pass, failed $fail"
 [[ $fail -eq 0 ]]
