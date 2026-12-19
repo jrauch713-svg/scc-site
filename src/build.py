@@ -38,13 +38,15 @@ def build(name):
     meta, css, main = parse((SRC / "pages" / name).read_text())
     out = (SRC / "layout.html").read_text()
     if name == NOT_FOUND:   # served for every missing address (even /a/b), so it must not claim one as its own
-        out = re.sub(r'<link rel="canonical"[^>]*>\n', '<meta name="robots" content="noindex">\n<base href="/">\n', out)
+        out = re.sub(r'<link rel="canonical"[^>]*>\n', '<meta name="robots" content="noindex">\n', out)
         out = re.sub(r'<meta property="og:url"[^>]*>\n', "", out)
     for key, val in (("@@TITLE@@", html.escape(meta["title"])), ("@@DESC@@", html.escape(meta["desc"])),
                      ("@@URLPATH@@", "" if name == "index.html" else name), ("@@FAVICON@@", FAVICON),
                      ("@@CSS@@", (SRC / "shared.css").read_text().strip()), ("@@PAGECSS@@", css),
                      ("@@NAV@@", links(NAV, name)), ("@@FOOTNAV@@", links(FOOT, name)), ("@@MAIN@@", main)):
         out = out.replace(key, val)
+    if name == NOT_FOUND:   # root-relative links, so they work from /a/b too (the CSP's base-uri 'none' blocks <base>)
+        out = re.sub(r'(href|src)="(?![a-z]+:|/|#)', r'\1="/', out)
     return out
 
 
