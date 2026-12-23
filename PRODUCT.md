@@ -58,20 +58,20 @@ Usable items are resold or rehomed rather than dumped.
 - "We sell it for you"
 
 **Confirmed by Josh 2026-11-06 and back on the services page:**
-- **Curbside carry-out for City heavy-trash day.** Houston 311 confirmed. Priced at the muscle-only rate ($40 an hour, 2-hour minimum).
+- **Curbside carry-out for City heavy-trash day.** Houston 311 confirmed. Priced at the muscle-only rate ($50 an hour, 2-hour minimum).
 - **Goodwill donation runs with the receipt in the customer's name.** Goodwill confirmed. Free estimate from a photo.
-- **Special-item handling charge:** "Facility fee at cost, plus $15 each" on the pricing page. Josh: "Keep it" (2026-11-06).
+- **Special-item handling charge:** "Facility fee at cost, plus $25 each" on the pricing page. Josh said "Keep it" to the charge on 2026-11-06; raised from 15 to 25 dollars with the 2026-12-20 price sheet.
 
-**Prices, approved by Josh 2026-10-29:**
+**Prices, approved by Josh 2026-12-20 (Telegram msg 569 on 2026-12-21; go-live yes 2026-12-23):**
 
 | Service | Price |
 |---|---|
-| A few items | $99–$149 |
-| Small load | $175–$275 |
-| Half load | $325–$450 |
-| Full load | $550–$750 |
-| Items with facility fees | Facility fee at cost, plus $15 handling each |
-| Muscle-only help | $40/hour, 2-hour minimum |
+| A few items | From $150 |
+| Small load | From $250 |
+| Half load | From $400 |
+| Full load | From $650 |
+| Items with facility fees | Facility fee at cost, plus $25 handling each |
+| Muscle-only help | $50/hour, 2-hour minimum |
 | We sell it for you | Customer keeps 50% |
 
 **Service area:** Greater Houston: Waller to Sugar Land, Pearland to Crosby, and up to The Woodlands (Josh, 2026-11-07; was Houston and The Woodlands, 2026-11-06).
