@@ -65,6 +65,7 @@ chk "no page links to index.html (home is /)" "! grep -q 'href=\"index.html' $PA
 chk "each page's canonical URL is its sitemap URL" "for P in $PAGES; do u=https://thespringcleaningcrew.com/\${P/index.html/}; grep -q \"rel=\\\"canonical\\\" href=\\\"\$u\\\"\" \$P && grep -q \"<loc>\$u</loc>\" sitemap.xml || { echo \"canonical mismatch \$P\"; exit 1; }; done"
 chk "structured data appears only on the home and pricing pages (FAQ, Josh 2026-11-11)" "[[ \$(grep -l 'application/ld+json' $PAGES | tr '\n' ' ') == 'index.html pricing.html ' ]]"
 chk "pricing FAQ: JSON-LD questions and answers match the visible text, no unproven claims" "python3 -I tests/check_faq.py"
+chk "every price matches the sheet Josh approved 2026-12-20" "python3 -I tests/check_prices.py"
 chk "every description and og:description is whole: parsed, it ends with a full stop (GEO audit 2026-12-19: a quote mark cut About's off)" "python3 -I -c 'import html.parser,sys
 class P(html.parser.HTMLParser):
     def __init__(s): super().__init__(); s.d=[]
