@@ -89,5 +89,6 @@ for f in \"$PAGES 404.html\".split():
 for u in links: assert u in open(\"llms.txt\").read(), u'"
 chk "IndexNow: exactly one key file, named for the key it holds" "f=\$(ls | grep -E '^[0-9a-f]{32}\\.txt\$'); [[ \$(echo \"\$f\" | grep -c .) -eq 1 ]] && [[ \"\$(cat \$f)\" == \"\${f%.txt}\" ]]"
 chk "the haul-away deposit says \$50 in Josh's wording, with no payment handles or links (Josh 2026-12-23 CT)" "python3 -I tests/check_deposit.py"
+chk "frozen live-site audit logic works offline (tools/frozen_audit.py; Part 4b, 2026-12-23)" "python3 -I tests/test_frozen_audit.py 2>/dev/null"
 echo "passed $pass, failed $fail"
 [[ $fail -eq 0 ]]
